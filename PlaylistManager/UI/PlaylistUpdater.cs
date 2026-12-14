@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BeatSaberPlaylistsLib.Types;
 using PlaylistManager.Configuration;
+using PlaylistManager.HarmonyPatches;
 using PlaylistManager.Interfaces;
 using PlaylistManager.Utilities;
 using UnityEngine;
@@ -191,17 +192,8 @@ namespace PlaylistManager.UI
 
         private void SelectedPlaylist_SpriteLoaded(object sender, EventArgs e)
         {
-            if (_levelPackDetailViewController._blurredPackArtwork != null)
-            {
-                UnityEngine.Object.Destroy(_levelPackDetailViewController._blurredPackArtwork);
-                _levelPackDetailViewController._blurredPackArtwork = null;
-            }
-
             var coverImage = sender is IPlaylist playlist ? playlist.Sprite : sender as Sprite;
-            var sprite = coverImage != null ? coverImage : _levelPackDetailViewController._defaultCoverSprite;
-            var texture = _levelPackDetailViewController._kawaseBlurRenderer.Blur(sprite.texture, KawaseBlurRendererSO.KernelSize.Kernel7, 2);
-            _levelPackDetailViewController._blurredPackArtwork = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 256f, 0U, SpriteMeshType.FullRect, new Vector4(0f, 0f, 0f, 0f), false);
-            _levelPackDetailViewController._packImage.sprite = sprite;
+            LevelPackDetailViewController_SetData.SetPackArtwork(_levelPackDetailViewController, coverImage);
             _levelPackDetailViewController.ShowContent(LevelPackDetailViewController.ContentType.NonBuyable);
         }
 
