@@ -54,7 +54,7 @@ namespace PlaylistManager.Downloaders
         public PlaylistSequentialDownloader(UBinder<Plugin, PluginMetadata> metadata, IHttpService siraHttpService)
         {
             this.siraHttpService = siraHttpService;
-            var options = new BeatSaverOptions(metadata.Value.Name, metadata.Value.HVersion.ToString());
+            var options = new BeatSaverOptions(metadata.Value.Name, new Version((int)metadata.Value.HVersion.Major, (int)metadata.Value.HVersion.Minor, (int)metadata.Value.HVersion.Patch));
             beatSaverInstance = new BeatSaver(options);
             downloadSemaphore = new SemaphoreSlim(1, 1);
             pauseSemaphore = new SemaphoreSlim(0, 1);
