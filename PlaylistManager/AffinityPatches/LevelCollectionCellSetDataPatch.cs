@@ -68,6 +68,23 @@ namespace PlaylistManager.AffinityPatches
 
         [AffinityPatch(typeof(AnnotatedBeatmapLevelCollectionCell), nameof(AnnotatedBeatmapLevelCollectionCell.SetData))]
         [AffinityPostfix]
+        private void SetPlaylistCover(AnnotatedBeatmapLevelCollectionCell __instance, BeatmapLevelPack beatmapLevelPack)
+        {
+            // PlaylistLevelPack passes null covers to the base pack, so SetData falls back to the
+            // default sprite. Reading SmallSprite returns the cached cover or queues its load,
+            // which then raises SpriteLoaded and is handled by OnSpriteLoaded.
+            if (beatmapLevelPack is PlaylistLevelPack playlistLevelPack)
+            {
+                var sprite = playlistLevelPack.playlist.SmallSprite;
+                if (sprite != null)
+                {
+                    __instance._coverImage.sprite = sprite;
+                }
+            }
+        }
+
+        [AffinityPatch(typeof(AnnotatedBeatmapLevelCollectionCell), nameof(AnnotatedBeatmapLevelCollectionCell.SetData))]
+        [AffinityPostfix]
         private void SetFolderInfo(AnnotatedBeatmapLevelCollectionCell __instance, BeatmapLevelPack beatmapLevelPack)
         {
             if (beatmapLevelPack is FolderLevelPack folderLevelPack)
